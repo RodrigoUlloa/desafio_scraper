@@ -1,5 +1,5 @@
 /**
- * Contratos TypeScript compartidos por todo el scraper.
+ * Contratos TypeScript compartidos.
  */
 
 /** Estado de una vista JSF: sin esto el servidor ignora cualquier POST. */
@@ -42,8 +42,10 @@ export interface DocumentRecord {
  * `rowIndex` y `downloadLinkId` no se guardan: solo son válidos dentro de la
  * vista que los generó, así que fuera de esa corrida no significan nada.
  */
-export interface StoredDocument
-  extends Omit<DocumentRecord, 'rowIndex' | 'downloadLinkId'> {
+export interface StoredDocument extends Omit<
+  DocumentRecord,
+  "rowIndex" | "downloadLinkId"
+> {
   /** Nombre del PDF en disco, o `null` si aún no se ha descargado. */
   pdfFile: string | null;
   /** Nombre original del archivo según el servidor. */
@@ -69,9 +71,9 @@ export interface FailedDownload {
 
 /** Resultado de una descarga individual. */
 export type DownloadOutcome =
-  | { status: 'downloaded'; path: string; bytes: number }
-  | { status: 'skipped'; path: string }
-  | { status: 'failed'; reason: string };
+  | { status: "downloaded"; path: string; bytes: number }
+  | { status: "skipped"; path: string }
+  | { status: "failed"; reason: string };
 
 /** Opciones de ejecución, resueltas desde los flags de la CLI. */
 export interface RunOptions {
