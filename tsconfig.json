@@ -2,10 +2,14 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022"],
-    /* CommonJS mantiene a ts-node funcionando sin flags experimentales,
-       que es lo que espera quien clone el repositorio y ejecute npm run scrape. */
-    "module": "CommonJS",
-    "moduleResolution": "node",
+    /* node16 emite CommonJS mientras package.json no declare "type": "module",
+       así que ts-node sigue funcionando sin flags experimentales, que es lo que
+       espera quien clone el repositorio y ejecute npm run scrape.
+       Se usa "node16" y no "node": este último es el algoritmo de resolución de
+       Node 10, no entiende el campo "exports" de los paquetes modernos y
+       TypeScript lo elimina en la versión 7. */
+    "module": "node16",
+    "moduleResolution": "node16",
     "outDir": "dist",
     "rootDir": "src",
 
