@@ -1,0 +1,36 @@
+{
+  "name": "scraper-challenge",
+  "version": "1.0.0",
+  "description": "Scraper en TypeScript del Repositorio Digital del TFA (OEFA), sin automatización de navegador",
+  "main": "dist/index.js",
+  "scripts": {
+    "scrape": "ts-node src/index.ts",
+    "scrape:sample": "ts-node src/index.ts --max-pages=1 --page-size=10 --max-downloads=3",
+    "scrape:metadata": "ts-node src/index.ts --no-pdf",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "scraper",
+    "typescript",
+    "jsf",
+    "primefaces",
+    "oefa"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "cheerio": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
