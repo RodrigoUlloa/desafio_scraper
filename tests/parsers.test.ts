@@ -171,19 +171,67 @@ describe('nombres de archivo', () => {
     expect(sanitizeSegment('Resolución N° 128-2018')).toBe('Resolución N° 128-2018');
   });
 
-  it('devuelve un marcador cuando no queda nada utilizable', () => {
-    expect(sanitizeSegment('///')).toBe('sin-dato');
+  it('devuelve vacío cuando no queda nada utilizable', () => {
+    expect(sanitizeSegment('///')).toBe('');
   });
 
-  it('antepone el correlativo para que el directorio quede ordenado', () => {
+  it('nombra el PDF con el administrado y la resolución', () => {
     const record = {
       numero: 42,
+      administrado: 'Pesquera Diamante S.A.',
       resolucion: '236-2013-OEFA/TFA',
-      expediente: '657-2011-PRODUCE/DIGSECOVI-Dsvs',
     } as DocumentRecord;
 
     expect(buildPdfFilename(record)).toBe(
-      '0042 - 236-2013-OEFA-TFA - 657-2011-PRODUCE-DIGSECOVI-Dsvs.pdf',
+      '0042 - Pesquera Diamante S.A. - Resolución 236-2013-OEFA-TFA.pdf',
+    );
+  });
+
+  it('marca "y otros" cuando el expediente tiene varios administrados', () => {
+    const record = {
+      numero: 1,
+      administrado: 'Corporación del Mar S.A.\nAustral Group S.A.A.',
+      resolucion: '264-2012-OEFA/TFA',
+    } as DocumentRecord;
+
+    expect(buildPdfFilename(record)).toBe(
+      '0001 - Corporación del Mar S.A. y otros - Resolución 264-2012-OEFA-TFA.pdf',
+    );
+  });
+
+  it('recorta las razones sociales largas sin partir palabras', () => {
+    const record = {
+      numero: 7,
+      administrado:
+        'Compañía Minera Antamina Sociedad Anónima Cerrada de Responsabilidad Limitada',
+      resolucion: '019-2015-OEFA/TFA',
+    } as DocumentRecord;
+
+    // El corte cae en el último espacio antes del tope, nunca a media palabra.
+    expect(buildPdfFilename(record)).toBe(
+      '0007 - Compañía Minera Antamina Sociedad Anónima Cerrada de - Resolución 019-2015-OEFA-TFA.pdf',
+    );
+  });
+
+  it('omite el segmento del administrado si no hay dato', () => {
+    const record = {
+      numero: 3,
+      administrado: '',
+      resolucion: '007-2016-OEFA/TFA',
+    } as DocumentRecord;
+
+    expect(buildPdfFilename(record)).toBe('0003 - Resolución 007-2016-OEFA-TFA.pdf');
+  });
+
+  it('mantiene un nombre válido aunque falte la resolución', () => {
+    const record = {
+      numero: 9,
+      administrado: 'Minera Yanacocha S.R.L.',
+      resolucion: '',
+    } as DocumentRecord;
+
+    expect(buildPdfFilename(record)).toBe(
+      '0009 - Minera Yanacocha S.R.L. - sin resolución.pdf',
     );
   });
 

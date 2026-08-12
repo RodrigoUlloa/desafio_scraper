@@ -67,8 +67,12 @@ output/
 ├── documents.json          # catálogo de registros
 ├── failed-downloads.json   # descargas que agotaron los reintentos
 └── pdfs/
-    └── 0001 - 264-2012-OEFA-TFA - 891-08-PRODUCE-DIGSECOVI-Dsvs.pdf
+    ├── 0001 - Corporación del Mar S.A. y otros - Resolución 264-2012-OEFA-TFA.pdf
+    ├── 0002 - Consorcio Pacífico Sur S.R.L. - Resolución 007-2016-OEFA-TFA-SEPIM.pdf
+    └── 0003 - Nutrifish S.A.C. - Resolución 019-2015-OEFA-TFA-SEPIM.pdf
 ```
+
+El nombre lleva el administrado y la resolución para reconocer el archivo sin abrirlo. El correlativo va delante para que el directorio se ordene igual que la tabla del sitio y para que dos registros nunca colisionen. Cuando un expediente tiene varias empresas se usa la primera y se marca `y otros`; el listado completo queda en `documents.json`.
 
 ```json
 {
@@ -79,7 +83,7 @@ output/
   "sector": "Pesquería",
   "resolucion": "264-2012-OEFA/TFA",
   "uuid": "153a6d2a-cbed-40ef-b8ef-cd2272b19867",
-  "pdfFile": "0001 - 264-2012-OEFA-TFA - 891-08-PRODUCE-DIGSECOVI-Dsvs.pdf",
+  "pdfFile": "0001 - Corporación del Mar S.A. y otros - Resolución 264-2012-OEFA-TFA.pdf",
   "serverFilename": "RTFA N° 264-2012.pdf"
 }
 ```
