@@ -1,4 +1,4 @@
-import { DEFAULT_RUN_OPTIONS } from './config';
+import { DEFAULT_RUN_OPTIONS, SAVE_EVERY_N_DOWNLOADS } from './config';
 import { OefaService, StaleViewStateError } from './services/oefa.service';
 import { StorageService } from './services/storage.service';
 import type {
@@ -105,13 +105,24 @@ async function main(): Promise<void> {
   const pdfByUuid = new Map<string, string>();
   let downloaded = 0;
   let skipped = 0;
+  /** Descargas procesadas desde el último volcado a disco. */
+  let sinceLastSave = 0;
 
-  // Volcar lo acumulado si el usuario corta la ejecución con Ctrl+C.
   let interrupted = false;
   process.on('SIGINT', () => {
-    if (interrupted) process.exit(130);
+    // Segundo Ctrl+C: el usuario no quiere esperar. Se vuelca de forma
+    // síncrona y se sale, en vez de perder el avance de la página en curso.
+    if (interrupted) {
+      logger.warn('Segunda interrupción: guardando el catálogo y saliendo ya.');
+      storage.flushSync(documents, failures);
+      process.exit(130);
+    }
+
     interrupted = true;
-    logger.warn('Interrupción recibida; guardando lo acumulado y saliendo...');
+    logger.warn(
+      'Interrupción recibida. Se termina la descarga en curso, se guarda y se sale. ' +
+        'Pulsa Ctrl+C otra vez para salir de inmediato sin esperarla.',
+    );
   });
 
   await storage.init();
@@ -169,18 +180,36 @@ async function main(): Promise<void> {
           skipped += 1;
           stored.pdfFile = report.filename;
         }
+
+        // Volcado periódico: una página de 200 filas tarda demasiado como para
+        // ser la única unidad de guardado.
+        sinceLastSave += 1;
+        if (sinceLastSave >= SAVE_EVERY_N_DOWNLOADS) {
+          await storage.saveDocuments(documents);
+          await storage.saveFailedDownloads(failures);
+          sinceLastSave = 0;
+        }
       }
     }
 
-    // Se persiste al cerrar cada página para no perder el avance.
+    // Se persiste al cerrar cada página, que además cubre las corridas con
+    // --no-pdf, donde no hay descargas que disparen el volcado periódico.
     await storage.saveDocuments(documents);
     await storage.saveFailedDownloads(failures);
+    sinceLastSave = 0;
   }
 
   logger.info(
-    `Listo. ${documents.length} registros extraídos, ${downloaded} PDFs descargados, ` +
-      `${skipped} ya existían, ${failures.length} fallaron.`,
+    `${interrupted ? 'Interrumpido' : 'Listo'}. ${documents.length} registros extraídos, ` +
+      `${downloaded} PDFs descargados, ${skipped} ya existían, ${failures.length} fallaron.`,
   );
+
+  if (interrupted) {
+    logger.info(
+      'El catálogo refleja lo procesado hasta aquí. Relanzar el mismo comando ' +
+        'continúa donde quedó: los PDFs ya descargados se omiten.',
+    );
+  }
 
   if (failures.length > 0) {
     logger.warn('Los documentos fallidos quedaron registrados en failed-downloads.json.');

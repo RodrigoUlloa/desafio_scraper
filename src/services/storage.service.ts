@@ -1,4 +1,4 @@
-import { constants } from 'node:fs';
+import { constants, writeFileSync } from 'node:fs';
 import { access, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -9,9 +9,10 @@ import { logger } from '../utils/logger';
 /**
  * Persistencia en disco de metadatos, PDFs y registro de fallos.
  *
- * Escribe después de cada página en vez de al final. Una corrida completa dura
- * horas; si el proceso muere en la página 7, los metadatos de las 6 anteriores
- * ya están en disco y la próxima corrida reutiliza los PDFs existentes.
+ * Escribe durante el recorrido, no al final. Una corrida completa dura horas,
+ * así que el catálogo se vuelca cada pocas descargas, al cerrar cada página y
+ * al recibir una interrupción. Si el proceso muere, lo ya descargado queda
+ * reflejado y la próxima corrida reutiliza los PDFs existentes.
  */
 export class StorageService {
   private readonly documentsPath: string;
@@ -42,6 +43,22 @@ export class StorageService {
    */
   async saveFailedDownloads(failures: FailedDownload[]): Promise<void> {
     await writeFile(this.failedPath, JSON.stringify(failures, null, 2), 'utf-8');
+  }
+
+  /**
+   * Vuelca catálogo y fallos de forma síncrona.
+   *
+   * Existe para el handler de `SIGINT`: Node no espera promesas pendientes
+   * antes de terminar el proceso, así que un `await writeFile` dentro del
+   * handler puede quedarse a medias. La versión síncrona garantiza que el
+   * archivo queda escrito antes de salir.
+   *
+   * Solo debe usarse en esa ruta. En el flujo normal bloquear el hilo mientras
+   * se serializan 1753 registros pararía las descargas.
+   */
+  flushSync(documents: StoredDocument[], failures: FailedDownload[]): void {
+    writeFileSync(this.documentsPath, JSON.stringify(documents, null, 2), 'utf-8');
+    writeFileSync(this.failedPath, JSON.stringify(failures, null, 2), 'utf-8');
   }
 
   pdfPath(filename: string): string {

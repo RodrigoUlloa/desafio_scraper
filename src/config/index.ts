@@ -68,6 +68,17 @@ export const DEFAULT_RUN_OPTIONS = {
   outputDir: 'output',
 } as const;
 
+/**
+ * Cada cuántas descargas se vuelca `documents.json` a disco.
+ *
+ * El guardado al cerrar cada página no basta: con `pageSize` de 200 y PDFs de
+ * varios MB, una página tarda decenas de minutos, y cortar antes de que termine
+ * dejaba el catálogo sin ninguno de esos registros. Con 10 se pierde, como
+ * mucho, la información de nueve descargas, y el volcado síncrono al recibir
+ * Ctrl+C cubre incluso ese resto.
+ */
+export const SAVE_EVERY_N_DOWNLOADS = 10;
+
 /** Rutas de salida, relativas a `outputDir`. */
 export const OUTPUT_FILES = {
   documents: 'documents.json',
