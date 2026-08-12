@@ -6,7 +6,7 @@ Sin automatización de navegador: solo `axios` + `cheerio`.
 
 ## Requisitos
 
-- Node.js 18+
+- Node.js 20+
 - npm
 
 ## 1. Instalar
